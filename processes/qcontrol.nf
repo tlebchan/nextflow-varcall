@@ -9,13 +9,12 @@ process qcontrol {
     tuple val(sid), path(reads)
     
     output:
-    path("${sid}_R1_fastqc/fastqc_data.txt")
-    path("${sid}_R2_fastqc/fastqc_data.txt")
+    path("${sid}_R1_fastqc.zip")
+    path("${sid}_R2_fastqc.zip")
     
     script:
     """
     fastqc \
-        --extract --delete \
         ${reads[0]} \
         ${reads[1]}
     """

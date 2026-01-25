@@ -5,11 +5,12 @@ process report {
 
     input:
     path files
+    path configmultiqc
     output:
     path "*"
     script:
     """
-    multiqc .
+    multiqc . -c ${configmultiqc}
     """
 
 }
