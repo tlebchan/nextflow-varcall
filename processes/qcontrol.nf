@@ -9,8 +9,7 @@ process qcontrol {
     tuple val(sid), path(reads)
     
     output:
-    path("${sid}_R1_fastqc.zip")
-    path("${sid}_R2_fastqc.zip")
+    path("*_fastqc.zip")
     
     script:
     """

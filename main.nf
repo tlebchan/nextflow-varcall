@@ -1,5 +1,6 @@
 #!/usr/bin/env nextflow
-include {qcontrol} from './processes/qcontrol.nf'
+include { qcontrol as qcontrol_raw } from './processes/qcontrol.nf'
+include { qcontrol as qcontrol_trimmed } from './processes/qcontrol.nf'
 include {refindex} from './processes/refindex.nf'
 include {align} from './processes/align.nf'
 include {faindex} from './processes/faindex.nf'
@@ -15,8 +16,13 @@ workflow {
     reference = channel.fromPath(params.reference).collect()
     configmultiqc = channel.fromPath(params.configmultiqc).collect()
     refindex(reference)
-    qcontrol(reads)
+    qcontrol_raw(reads)
     trimming(reads)
+    qcontrol_trimmed(
+        trimming.out.map { sid, r1, r2 ->
+            tuple("${sid}_trimmed", [r1, r2])
+        }
+    )
     align(reference, trimming.out[0], refindex.out)
     faindex(reference)
     bamindex(align.out)
@@ -25,11 +31,11 @@ workflow {
     bcfstats(varcall.out)
 
     report(
-        qcontrol.out[0]
-            .mix(qcontrol.out[1])
-            .mix(flagstat.out.map { it -> it[1]})
-            .mix(bcfstats.out.map { it -> it[1]})
+        qcontrol_trimmed.out
+            // .mix(qcontrol_raw.out)
+            .mix(flagstat.out.map { it[1] })
+            .mix(bcfstats.out.map { it[1] })
             .collect(),
         configmultiqc
-        )
+    )
 }
