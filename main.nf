@@ -21,9 +21,9 @@ workflow {
     flagstat(align.out)
     bcfstats(varcall.out)
 
-
     report(
-        qcontrol.out.json
+        qcontrol.out[0]
+            .mix(qcontrol.out[1])
             .mix(flagstat.out.map { it -> it[1]})
             .mix(bcfstats.out.map { it -> it[1]})
             .collect()
